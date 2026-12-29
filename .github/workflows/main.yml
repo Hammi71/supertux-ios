@@ -1,0 +1,26 @@
+name: Build SuperTux IPA
+on: [workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build App
+        run: |
+          xcodebuild -project SuperTux-iOS.xcodeproj \
+            -scheme "SuperTux iOS" \
+            -configuration Release \
+            -sdk iphoneos \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            SYMROOT=$(PWD)/build
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -r build/Release-iphoneos/*.app Payload/
+          zip -r SuperTux-iOS.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SuperTux-IPA
+          path: SuperTux-iOS.ipa
